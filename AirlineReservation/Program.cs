@@ -1,5 +1,6 @@
 using AirlineReservation.Manager;
 using AirlineReservation.Models;
+using AirlineReservation.Reports;
 
 // ══════════════════════════════════════════════════════════════════════════════
 //  SkyLink Airways — Demo Main (Câu 1–4 PART A)
@@ -152,6 +153,77 @@ Console.WriteLine($"    - Cancelled : {aoManager.Bookings.Count(b => b.Status ==
 
 Console.WriteLine("\n  ══════════════════════════════════════════");
 Console.WriteLine("  ✅  PART A (Q1–Q4) hoàn thành thành công!");
+Console.WriteLine("  ══════════════════════════════════════════\n");
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DEMO: PHẦN B — Q5 & Q6 (LINQ)
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Bổ sung dữ liệu để minh họa Q5.4 (đặt nhiều chuyến) và Q6.4 (hủy toàn bộ booking)
+aoManager.AddBooking(aoF3.Id, "Nguyễn Văn An", "P001", "6C",  BookingStatus.Confirmed);
+aoManager.AddBooking(aoF4.Id, "Lý Thị Oanh",   "P103", "8A",  BookingStatus.Cancelled);
+aoManager.AddBooking(aoF5.Id, "Lý Thị Oanh",   "P103", "11A", BookingStatus.Cancelled);
+
+PrintHeader("PHẦN B — Q5: 5 TRUY VẤN LINQ CƠ BẢN");
+
+Console.WriteLine($"\n  Q5.1 — Booking Confirmed của chuyến {aoF1.FlightCode}:");
+foreach (BookingSummaryDto aoRow in aoManager.GetConfirmedBookingsByFlight(aoF1.Id))
+    Console.WriteLine($"    Ghế {aoRow.SeatNumber,-4} | {aoRow.PassengerName,-18} | {aoRow.PassportNumber} | Phí: {aoRow.BookingFee:C}");
+
+try
+{
+    aoManager.GetConfirmedBookingsByFlight(9999);
+}
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"    ❌ Exception bắt được (FlightId không tồn tại): {ex.Message}");
+}
+
+Console.WriteLine($"\n  Q5.2 — Top 5 chuyến bay đắt nhất còn chỗ trống:");
+foreach (ExpensiveFlightDto aoRow in aoManager.GetTop5MostExpensiveAvailableFlights())
+    Console.WriteLine($"    {aoRow.FlightCode,-10} | {aoRow.AirlineName,-16} | {aoRow.Origin}→{aoRow.Destination} | {aoRow.PricePerSeat,12:C} | Còn {aoRow.AvailableSeats} ghế");
+
+Console.WriteLine($"\n  Q5.3 — Báo cáo doanh thu theo hãng:");
+foreach (AirlineRevenueDto aoRow in aoManager.GetAirlineRevenueReport())
+    Console.WriteLine($"    {aoRow.AirlineName,-16} | Chuyến: {aoRow.TotalFlights} | Booking: {aoRow.TotalBookings} (Confirmed: {aoRow.ConfirmedBookings}) | Doanh thu: {aoRow.TotalRevenue:C}");
+
+Console.WriteLine($"\n  Q5.4 — Hành khách đặt nhiều hơn 1 chuyến bay:");
+foreach (FrequentPassengerDto aoRow in aoManager.GetPassengersWithMultipleBookings())
+    Console.WriteLine($"    {aoRow.PassengerName,-18} | {aoRow.PassportNumber} | Số chuyến: {aoRow.FlightCount}");
+
+Console.WriteLine($"\n  Q5.5 — Lịch trình bay tuyến HAN→SGN:");
+foreach (RouteScheduleDto aoRow in aoManager.GetFlightScheduleByRoute("HAN", "SGN"))
+    Console.WriteLine($"    {aoRow.FlightCode,-10} | {aoRow.DepartureTime:dd/MM/yyyy HH:mm} | {aoRow.DurationMinutes} phút | {aoRow.PricePerSeat,12:C} | Còn {aoRow.AvailableSeats} ghế");
+
+try
+{
+    aoManager.GetFlightScheduleByRoute("han", "SGN");
+}
+catch (ArgumentException ex)
+{
+    Console.WriteLine($"    ❌ Exception bắt được (sai định dạng Origin): {ex.Message}");
+}
+
+PrintHeader("PHẦN B — Q6: 4 KỸ THUẬT TỔNG HỢP NÂNG CAO");
+
+BusiestDayDto? aoBusiestDay = aoManager.GetBusiestDayOfWeek();
+Console.WriteLine($"\n  Q6.1 — Ngày bận rộn nhất: " +
+    (aoBusiestDay is null ? "không có dữ liệu" : $"{aoBusiestDay.DayName} ({aoBusiestDay.DepartureCount} chuyến khởi hành)"));
+
+Console.WriteLine($"\n  Q6.2 — Load factor trung bình theo hãng:");
+foreach (AirlineLoadFactorDto aoRow in aoManager.GetAverageLoadFactorByAirline())
+    Console.WriteLine($"    {aoRow.AirlineName,-16} | {aoRow.AvgLoadFactor}%");
+
+Console.WriteLine($"\n  Q6.3 — Thống kê theo tuyến bay:");
+foreach (RouteStatsDto aoRow in aoManager.GetRouteStatistics())
+    Console.WriteLine($"    {aoRow.Route,-10} | Số chuyến: {aoRow.FlightCount} | Giá: {aoRow.MinPrice:C} - {aoRow.MaxPrice:C} | TB: {aoRow.AvgPrice:C}");
+
+Console.WriteLine($"\n  Q6.4 — Hành khách đã hủy toàn bộ booking:");
+foreach (CancelledPassengerDto aoRow in aoManager.GetPassengersWhoCancelledAll())
+    Console.WriteLine($"    {aoRow.PassengerName,-18} | {aoRow.PassportNumber} | Số booking đã hủy: {aoRow.CancelledCount}");
+
+Console.WriteLine("\n  ══════════════════════════════════════════");
+Console.WriteLine("  ✅  PHẦN B (Q5–Q6) hoàn thành thành công!");
 Console.WriteLine("  ══════════════════════════════════════════\n");
 
 // ─────────────────────────────────────────────────────────────────────────────

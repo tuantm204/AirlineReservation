@@ -6,7 +6,7 @@ namespace AirlineReservation.Manager
     /// Lớp quản lý trung tâm của hệ thống SkyLink.
     /// Chịu trách nhiệm thêm/xoá và validate toàn bộ Airlines, Flights, Bookings.
     /// </summary>
-    public class SkyLinkManager
+    public partial class SkyLinkManager
     {
         // ─── Private Storage ─────────────────────────────────────────────────
         private List<Airline> myoAirlines;
@@ -166,11 +166,13 @@ namespace AirlineReservation.Manager
         {
             Flight aoFlight = GetFlightByIdOrThrow(theiFlightId);
 
-            // Kiểm tra trùng PassportNumber toàn hệ thống
-            if (myoBookings.Any(b => b.PassportNumber.Equals(
-                    thesPassportNumber, StringComparison.OrdinalIgnoreCase)))
+            // Kiểm tra trùng PassportNumber trong cùng chuyến bay, bỏ qua booking đã Cancelled
+            // (1 hộ chiếu vẫn được đặt nhiều chuyến khác nhau — chỉ chặn trùng active booking trên cùng 1 chuyến)
+            if (myoBookings.Any(b => b.FlightId == theiFlightId &&
+                    b.PassportNumber.Equals(thesPassportNumber, StringComparison.OrdinalIgnoreCase) &&
+                    b.Status != BookingStatus.Cancelled))
                 throw new InvalidOperationException(
-                    $"PassportNumber '{thesPassportNumber}' đã tồn tại trong hệ thống.");
+                    $"Hộ chiếu '{thesPassportNumber}' đã có booking trên chuyến bay #{theiFlightId}.");
 
             // Kiểm tra trùng SeatNumber trong cùng chuyến bay
             if (myoBookings.Any(b => b.FlightId == theiFlightId &&

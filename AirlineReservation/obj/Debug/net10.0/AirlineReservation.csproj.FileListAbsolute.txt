@@ -1,0 +1,15 @@
+D:\New folder\AirlineReservation\bin\Debug\net10.0\AirlineReservation.exe
+D:\New folder\AirlineReservation\bin\Debug\net10.0\AirlineReservation.deps.json
+D:\New folder\AirlineReservation\bin\Debug\net10.0\AirlineReservation.runtimeconfig.json
+D:\New folder\AirlineReservation\bin\Debug\net10.0\AirlineReservation.dll
+D:\New folder\AirlineReservation\bin\Debug\net10.0\AirlineReservation.pdb
+D:\New folder\AirlineReservation\obj\Debug\net10.0\AirlineReservation.GeneratedMSBuildEditorConfig.editorconfig
+D:\New folder\AirlineReservation\obj\Debug\net10.0\AirlineReservation.AssemblyInfoInputs.cache
+D:\New folder\AirlineReservation\obj\Debug\net10.0\AirlineReservation.AssemblyInfo.cs
+D:\New folder\AirlineReservation\obj\Debug\net10.0\AirlineReservation.csproj.CoreCompileInputs.cache
+D:\New folder\AirlineReservation\obj\Debug\net10.0\AirlineReservation.sourcelink.json
+D:\New folder\AirlineReservation\obj\Debug\net10.0\AirlineReservation.dll
+D:\New folder\AirlineReservation\obj\Debug\net10.0\refint\AirlineReservation.dll
+D:\New folder\AirlineReservation\obj\Debug\net10.0\AirlineReservation.pdb
+D:\New folder\AirlineReservation\obj\Debug\net10.0\AirlineReservation.genruntimeconfig.cache
+D:\New folder\AirlineReservation\obj\Debug\net10.0\ref\AirlineReservation.dll

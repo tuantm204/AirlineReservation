@@ -13,6 +13,11 @@ namespace AirlineReservation.Manager
         private List<Flight>  myoFlights;
         private List<Booking> myoBookings;
 
+        // ═════════════════════════════════════════════════════════════════════
+        // // Part C: Quản lý lịch sử thao tác booking để đáp ứng tính năng hoàn tác (Q7)
+        // ═════════════════════════════════════════════════════════════════════
+        private SkyStack<Booking> myoBookingHistory = new SkyStack<Booking>();
+
         // ─── Auto-increment counters ──────────────────────────────────────────
         private int myiNextAirlineId = 1;
         private int myiNextFlightId  = 1;
@@ -196,6 +201,12 @@ namespace AirlineReservation.Manager
                                         thesSeatNumber, theoStatus);
             myoBookings.Add(aoBooking);
             Console.WriteLine($"  ✅ Thêm booking thành công: {aoBooking.GetSummary()}");
+
+            // ═════════════════════════════════════════════════════════════════
+            // // Part C: Push đối tượng vừa tạo vào Stack lịch sử trước khi trả về
+            // ═════════════════════════════════════════════════════════════════
+            myoBookingHistory.Push(aoBooking);
+
             return aoBooking;
         }
 
@@ -265,6 +276,57 @@ namespace AirlineReservation.Manager
                 throw new InvalidOperationException(
                     $"Không tìm thấy chuyến bay với ID={theiFlightId}.");
             return aoFlight;
+        }
+
+        // ═════════════════════════════════════════════════════════════════════
+        // // Part C: CÁC PHƯƠNG THỨC BỔ SUNG CHO CÂU Q7
+        // ═════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        /// // Part C: Thực hiện huỷ trạng thái của Booking và lưu vào Stack phục vụ Undo.
+        /// </summary>
+        public void CancelBooking(int theiBookingId)
+        {
+            Booking aoBooking = myoBookings.FirstOrDefault(b => b.Id == theiBookingId);
+            if (aoBooking == null)
+                throw new InvalidOperationException($"Không tồn tại thực thể Booking với mã số ID = {theiBookingId}");
+
+            if (aoBooking.Status == BookingStatus.Cancelled)
+            {
+                Console.WriteLine("  ⚠️ Bản ghi này vốn dĩ đã ở trạng thái huỷ bỏ.");
+                return;
+            }
+
+            aoBooking.Status = BookingStatus.Cancelled;
+            myoBookingHistory.Push(aoBooking);
+            Console.WriteLine($"  ❌ Hệ thống ghi nhận huỷ thành công: {aoBooking.GetSummary()}");
+        }
+
+        /// <summary>
+        /// // Part C: Khôi phục trạng thái tác vụ Booking gần nhất (Hoàn tác thêm mới hoặc Hoàn tác huỷ).
+        /// </summary>
+        public void UndoLastBookingAction()
+        {
+            if (myoBookingHistory.IsEmpty())
+            {
+                Console.WriteLine("  ⚠️ Bộ nhớ lịch sử rỗng. Không có thao tác nào để tiến hành hoàn tác.");
+                return;
+            }
+
+            Booking aoLastActionItem = myoBookingHistory.Pop();
+
+            if (aoLastActionItem.Status == BookingStatus.Cancelled)
+            {
+                // Thao tác trước đó là HUỶ -> Hoàn tác bằng cách đặt lại thành Confirmed
+                aoLastActionItem.Status = BookingStatus.Confirmed;
+                Console.WriteLine($"  🔄 Hoàn tác thành công: Phục hồi trạng thái huỷ -> {aoLastActionItem.GetSummary()}");
+            }
+            else
+            {
+                // Thao tác trước đó là THÊM MỚI -> Hoàn tác bằng cách gỡ bỏ hẳn khỏi danh sách tổng
+                myoBookings.Remove(aoLastActionItem);
+                Console.WriteLine($"  🔄 Hoàn tác thành công: Thu hồi bản ghi vừa được tạo -> {aoLastActionItem.GetSummary()}");
+            }
         }
     }
 }

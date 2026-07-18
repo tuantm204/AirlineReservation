@@ -227,6 +227,79 @@ Console.WriteLine("  ✅  PHẦN B (Q5–Q6) hoàn thành thành công!");
 Console.WriteLine("  ══════════════════════════════════════════\n");
 
 // ─────────────────────────────────────────────────────────────────────────────
+// DEMO: PHẦN C — Q7 & Q8 (CẤU TRÚC DỮ LIỆU & THUẬT TOÁN)
+// ─────────────────────────────────────────────────────────────────────────────
+PrintHeader("PHẦN C — Q7: TÍNH NĂNG HOÀN TÁC (UNDO) VỚI SKYSTACK");
+
+Console.WriteLine($"\n  Số lượng booking hiện tại của hệ thống: {aoManager.Bookings.Count}");
+
+// Demo Undo Thêm mới
+Console.WriteLine("\n  👉 Thao tác 1: Thêm booking mới cho hành khách Lê Văn C...");
+Booking aoB_DemoC = aoManager.AddBooking(aoF1.Id, "Lê Văn C", "P9999", "18C", BookingStatus.Confirmed);
+Console.WriteLine($"  Số lượng booking sau khi thêm: {aoManager.Bookings.Count}");
+
+Console.WriteLine("\n  👉 Thao tác 2: Thực hiện lệnh Hoàn tác (Undo) gần nhất...");
+aoManager.UndoLastBookingAction();
+Console.WriteLine($"  Số lượng booking sau khi Undo: {aoManager.Bookings.Count}");
+
+// Demo Undo Huỷ bỏ (Lấy một booking đã có, vd: P001 của Nguyễn Văn An)
+Booking aoTargetBooking = aoManager.Bookings.First(b => b.PassportNumber == "P001");
+Console.WriteLine($"\n  👉 Thao tác 3: Tiến hành HUỶ booking mang mã số ID = {aoTargetBooking.Id} (Khách: {aoTargetBooking.PassengerName})...");
+aoManager.CancelBooking(aoTargetBooking.Id);
+Console.WriteLine($"  Trạng thái hiện tại của Booking ID={aoTargetBooking.Id}: {aoTargetBooking.Status}");
+
+Console.WriteLine("\n  👉 Thao tác 4: Thực hiện lệnh Hoàn tác (Undo) gần nhất...");
+aoManager.UndoLastBookingAction();
+Console.WriteLine($"  Trạng thái sau khi phục hồi của Booking ID={aoTargetBooking.Id}: {aoTargetBooking.Status}");
+
+PrintHeader("PHẦN C — Q8: THUẬT TOÁN SẮP XẾP & TÌM KIẾM");
+
+// Sao chép danh sách Flights nội bộ ra mảng để xử lý thuật toán độc lập
+Flight[] aoFlightArray = new Flight[aoManager.Flights.Count];
+for (int aiI = 0; aiI < aoManager.Flights.Count; aiI++)
+{
+    aoFlightArray[aiI] = aoManager.Flights[aiI];
+}
+
+// Q8.1 Bubble Sort
+Console.WriteLine("\n  👉 Thực thi thuật toán Bubble Sort (Sắp xếp chuyến bay theo Giá vé tăng dần):");
+FlightAlgorithms.BubbleSortFlightsByPrice(aoFlightArray);
+foreach (var aoF in aoFlightArray)
+{
+    Console.WriteLine($"    Mã: {aoF.FlightCode,-8} | Từ: {aoF.Origin} -> Đến: {aoF.Destination} | Giá: {aoF.PricePerSeat:C}");
+}
+
+// Q8.2 Merge Sort
+Console.WriteLine("\n  👉 Thực thi thuật toán Merge Sort (Sắp xếp chuyến bay theo Mã FlightCode Alpha-beta):");
+FlightAlgorithms.MergeSortFlightsByCode(aoFlightArray, 0, aoFlightArray.Length - 1);
+foreach (var aoF in aoFlightArray)
+{
+    Console.WriteLine($"    Mã: {aoF.FlightCode,-8} | Từ: {aoF.Origin} -> Đến: {aoF.Destination} | Giá: {aoF.PricePerSeat:C}");
+}
+
+// Q8.3 Binary Search
+string asSearchTarget = aoF4.FlightCode; // Dùng chuyến aoF4 làm mục tiêu
+Console.WriteLine($"\n  👉 Thực thi thuật toán Binary Search (Tìm kiếm mã chuyến bay '{asSearchTarget}'):");
+int aiFoundIndex = FlightAlgorithms.BinarySearchFlightByCode(aoFlightArray, asSearchTarget);
+if (aiFoundIndex != -1)
+{
+    Console.WriteLine($"    🎉 Đã tìm thấy! Chuyến bay nằm tại Index = {aiFoundIndex} trong mảng.");
+    Console.WriteLine($"    Chi tiết: {aoFlightArray[aiFoundIndex].GetSummary()}");
+}
+else
+{
+    Console.WriteLine($"    ❌ Không tồn tại mã chuyến bay {asSearchTarget} trong hệ thống.");
+}
+
+Console.WriteLine("\n  ══════════════════════════════════════════");
+Console.WriteLine("  ✅  PART C (Q7–Q8) hoàn thành thành công!");
+Console.WriteLine("  ══════════════════════════════════════════\n");
+
+Console.WriteLine("🔹 Hệ thống chạy thử nghiệm hoàn tất toàn bộ.");
+Console.WriteLine("🔹 Nhấn phím bất kỳ để thoát chương trình...");
+Console.ReadKey();
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Helper
 // ─────────────────────────────────────────────────────────────────────────────
 static void PrintHeader(string thesTitle)
